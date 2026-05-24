@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Диагностика сценариев по дате рождения</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, 'Times New Roman', serif;
+      background: radial-gradient(circle at top, #4b2178 0%, #1a0b2e 48%, #090411 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(24, 10, 42, 0.88);
+      border: 1px solid rgba(218, 178, 92, 0.55);
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .app::before {
+      content: "✦";
+      position: absolute;
+      right: 26px;
+      top: 18px;
+      font-size: 42px;
+      color: #d9ad55;
+      opacity: 0.8;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 6vw, 54px);
+      line-height: 1.05;
+      color: #f2d48a;
+      font-weight: 500;
+    }
+    .subtitle {
+      font-family: Arial, sans-serif;
+      color: #e9dff5;
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+    .box {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      color: #f2d48a;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    input {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(242, 212, 138, 0.55);
+      background: rgba(255,255,255,0.09);
+      color: #fff;
+      font-size: 20px;
+      outline: none;
+    }
+    input:focus { border-color: #f2d48a; box-shadow: 0 0 0 4px rgba(242,212,138,0.12); }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 17px 20px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f3d98e, #b9822d);
+      color: #22102d;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(217,173,85,0.25); }
+    .result {
+      display: none;
+      margin-top: 22px;
+      animation: fade .4s ease;
+    }
+    @keyframes fade { from {opacity:0; transform: translateY(8px)} to {opacity:1; transform: translateY(0)} }
+    .tag {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(242,212,138,0.13);
+      border: 1px solid rgba(242,212,138,0.45);
+      color: #f2d48a;
+      font-family: Arial, sans-serif;
+      margin-bottom: 14px;
+    }
+    h2 {
+      color: #f2d48a;
+      margin: 0 0 14px;
+      font-size: 32px;
+      font-weight: 500;
+    }
+    .text {
+      font-family: Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: #fff;
+      white-space: pre-line;
+    }
+    .cta {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(242, 212, 138, 0.1);
+      border: 1px solid rgba(242, 212, 138, 0.35);
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .small {
+      margin-top: 18px;
+      font-family: Arial, sans-serif;
+      color: #cbbcdc;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Диагностика сценария</h1>
+    <div class="subtitle">
+      Введи дату рождения и узнай, какой повторяющийся сценарий может влиять на отношения, деньги и состояние.
+    </div>
+
+    <section class="box">
+      <label for="birthdate">Дата рождения</label>
+      <input id="birthdate" type="date" />
+      <button onclick="diagnose()">Найти мой сценарий</button>
+      <div class="small">Расчёт сделан в стиле таронумерологии: цифры даты рождения сводятся к энергии 1–22 арканов.</div>
+    </section>
+
+    <section id="result" class="result box">
+      <div class="tag" id="arcana"></div>
+      <h2 id="title"></h2>
+      <div class="text" id="description"></div>
+      <div class="cta">
+        Хочешь глубже понять, почему этот сценарий повторяется именно у тебя? Напиши Светлане в директ слово <b>«СЦЕНАРИЙ»</b>.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const scenarios = {
+      1: { title: 'Сценарий сильной одиночки', text: 'Ты многое можешь сама. Но иногда именно эта сила мешает принять помощь, довериться и расслабиться. В отношениях может включаться контроль, а в деньгах — желание всё держать только на себе. Твой ключ: не доказывать, что ты справишься, а разрешить себе быть живой.' },
+      2: { title: 'Сценарий молчаливого ожидания', text: 'Ты тонко чувствуешь людей, но можешь долго молчать о своих желаниях. В отношениях ждёшь, что партнёр сам догадается. В деньгах можешь недооценивать свои знания. Твой ключ: говорить о себе яснее и не прятать свою глубину.' },
+      3: { title: 'Сценарий “я должна быть удобной”', text: 'Ты умеешь любить, заботиться и создавать тепло. Но можешь отдавать больше, чем получаешь. В отношениях появляется роль той, которая всё понимает и терпит. Твой ключ: выбирать себя не меньше, чем других.' },
+      4: { title: 'Сценарий контроля', text: 'Ты хочешь стабильности и ясности. Но когда внутри тревожно, появляется желание всё контролировать. В отношениях это может давать напряжение, в деньгах — страх рисковать. Твой ключ: не путать безопасность с жёстким контролем.' },
+      5: { title: 'Сценарий “как правильно”', text: 'Ты можешь сильно зависеть от правил, мнения семьи или авторитетов. Иногда живёшь не так, как хочешь, а так, как “надо”. Твой ключ: найти свою веру, свои правила и перестать предавать себя ради одобрения.' },
+      6: { title: 'Сценарий выбора в любви', text: 'Отношения — важная тема твоей жизни. Но часто ты можешь выбирать не себя, а страх остаться одной. Отсюда повторяющиеся связи, сомнения и эмоциональные качели. Твой ключ: любовь не должна требовать потери себя.' },
+      7: { title: 'Сценарий вечной борьбы', text: 'Ты привыкла добиваться, преодолевать и доказывать. Деньги могут приходить через движение, но вместе с этим легко появляется усталость. Твой ключ: идти к цели без постоянной войны с собой и миром.' },
+      8: { title: 'Сценарий долга и справедливости', text: 'Ты остро чувствуешь, где честно, а где нет. Можешь долго тащить ответственность и ждать, что всё наконец станет справедливо. Твой ключ: перестать платить своей энергией за чужие ошибки.' },
+      9: { title: 'Сценарий внутренней изоляции', text: 'Ты глубокий человек, которому важно понимать смысл. Но иногда ты уходишь в себя и закрываешься от мира. В отношениях это даёт дистанцию, в деньгах — страх проявляться. Твой ключ: не прятать мудрость, а делиться ею.' },
+      10: { title: 'Сценарий качелей', text: 'В твоей жизни могут часто повторяться взлёты и падения. То всё идёт легко, то будто всё срывается. Твой ключ: не жить только на случайности, а создавать систему и опору.' },
+      11: { title: 'Сценарий подавленной силы', text: 'Внутри тебя много энергии, страсти и влияния. Но если ты её подавляешь, она уходит в раздражение, тревогу или конфликты. Твой ключ: направить силу в проявленность, тело, дело и честные желания.' },
+      12: { title: 'Сценарий жертвы и ожидания', text: 'Ты можешь долго терпеть, ждать и надеяться, что всё изменится само. В отношениях — спасать. В деньгах — откладывать свой рост. Твой ключ: выйти из позиции ожидания и начать выбирать себя.' },
+      13: { title: 'Сценарий резких обнулений', text: 'Твоя жизнь может меняться через сильные завершения. Отношения, работа, старые роли — всё, что отжило, будет уходить. Твой ключ: не держаться за прошлое, потому что за обнулением всегда приходит новый уровень.' },
+      14: { title: 'Сценарий откладывания жизни', text: 'Ты можешь долго искать баланс, но иногда это превращается в бесконечное “потом”. Потом проявлюсь, потом решусь, потом начну. Твой ключ: маленькие шаги сейчас, а не идеальный момент когда-нибудь.' },
+      15: { title: 'Сценарий зависимости', text: 'Здесь сильная тема привязанностей: к людям, деньгам, контролю, страсти или страху потери. В отношениях могут быть качели, ревность, зависимость. Твой ключ: вернуть власть над своей жизнью себе.' },
+      16: { title: 'Сценарий разрушения старого', text: 'Когда ты долго терпишь не своё, жизнь может резко выбивать из привычного. Это не наказание, а освобождение от того, что давно мешало. Твой ключ: не ждать кризиса, чтобы честно выбрать себя.' },
+      17: { title: 'Сценарий невидимости', text: 'У тебя есть свет, талант и особенность. Но может быть страх показать себя: “а вдруг осудят?”. В деньгах это мешает личному бренду и росту. Твой ключ: перестать прятать свою звезду.' },
+      18: { title: 'Сценарий тревоги и иллюзий', text: 'Ты очень чувствительная. Можешь многое додумывать, тревожиться, бояться обмана или потери. В отношениях это даёт эмоциональные качели. Твой ключ: отличать интуицию от страха.' },
+      19: { title: 'Сценарий запрета на радость', text: 'Тебе важно светить, быть заметной, жить ярко. Но внутри может быть запрет: “нельзя хотеть слишком много”. Твой ключ: разрешить себе радость, деньги, внимание и жизнь без вины.' },
+      20: { title: 'Сценарий рода', text: 'На твою жизнь могут сильно влиять родовые программы: отношения, деньги, чувство долга, повторение судьбы женщин в семье. Твой ключ: увидеть, где ты живёшь не свою историю, и выйти из неё.' },
+      21: { title: 'Сценарий большого пути', text: 'Ты не про маленькую жизнь. Тебе важно расширение: новые города, проекты, аудитория, масштаб. Но страх может держать в привычном. Твой ключ: не сжиматься, когда жизнь зовёт шире.' },
+      22: { title: 'Сценарий свободы без опоры', text: 'Ты не любишь рамки и можешь резко менять решения. Это даёт свободу, но иногда мешает стабильности. Твой ключ: сохранить лёгкость, но добавить взрослую опору и ответственность.' }
+    };
+
+    function reduceToArcana(number) {
+      while (number > 22) {
+        number = String(number).split('').reduce((sum, digit) => sum + Number(digit), 0);
+      }
+      return number === 0 ? 22 : number;
+    }
+
+    function diagnose() {
+      const input = document.getElementById('birthdate').value;
+      if (!input) {
+        alert('Пожалуйста, выбери дату рождения');
+        return;
+      }
+
+      const digits = input.replaceAll('-', '').split('').map(Number);
+      const sum = digits.reduce((a, b) => a + b, 0);
+      const arcana = reduceToArcana(sum);
+      const data = scenarios[arcana];
+
+      document.getElementById('arcana').textContent = arcana + ' энергия / аркан';
+      document.getElementById('title').textContent = data.title;
+      document.getElementById('description').textContent = data.text;
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>
